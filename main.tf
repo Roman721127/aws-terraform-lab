@@ -34,3 +34,45 @@ resource "aws_iam_group_membership" "team" {
 
   group = aws_iam_group.it_admins.name
 }
+resource "aws_iam_group" "helpdesk" {
+  name = "helpdesk"
+}
+
+resource "aws_iam_group_membership" "helpdesk_members" {
+  name = "helpdesk-membership"
+  users = [
+    aws_iam_user.user1.name
+  ]
+  group = aws_iam_group.helpdesk.name
+}
+
+resource "aws_iam_policy" "custom_support" {
+  name        = "CustomSupportRequest"
+  description = "Allows EC2 and Support management, denies provider registration"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = [
+          "ec2:*",
+          "support:*"
+        ]
+        Effect   = "Allow"
+        Resource = "*"
+      },
+      {
+        Action = [
+          "support:RegisterSupportProvider"
+        ]
+        Effect   = "Deny"
+        Resource = "*"
+      }
+    ]
+  })
+}
+
+resource "aws_iam_group_policy_attachment" "attach_custom_policy" {
+  group      = aws_iam_group.helpdesk.name
+  policy_arn = aws_iam_policy.custom_support.arn
+}
