@@ -26,14 +26,13 @@ resource "aws_iam_group" "it_admins" {
 
 resource "aws_iam_group_membership" "team" {
   name = "it-lab-membership"
-
   users = [
     aws_iam_user.user1.name,
     aws_iam_user.guest.name,
   ]
-
   group = aws_iam_group.it_admins.name
 }
+
 resource "aws_iam_group" "helpdesk" {
   name = "helpdesk"
 }
@@ -75,4 +74,18 @@ resource "aws_iam_policy" "custom_support" {
 resource "aws_iam_group_policy_attachment" "attach_custom_policy" {
   group      = aws_iam_group.helpdesk.name
   policy_arn = aws_iam_policy.custom_support.arn
+}
+
+data "aws_availability_zones" "available" {
+  state = "available"
+}
+
+resource "aws_ebs_volume" "lab_disk" {
+  availability_zone = data.aws_availability_zones.available.names[0]
+  size              = var.disk_size
+  type              = "gp2"
+
+  tags = {
+    Name = var.disk_name
+  }
 }
